@@ -16,6 +16,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
   bool isOnline = false;
   User? currentUser;
   List<Pickup> activePickups = [];
+  bool showProfileSetupModal = false;
+  bool showAvailabilityModal = false;
+  bool isAvailabilityModalForTurnOff = false;
 
   @override
   void initState() {
@@ -65,6 +68,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
         status: PickupStatus.pending,
         createdAt: DateTime.now(),
       ),
+      Pickup(
+        id: '4',
+        restaurantName: 'Chef Malachi kitchen',
+        restaurantImage: 'https://via.placeholder.com/60',
+        address: '321 Fourth street, Lagos, Nigeria',
+        amount: 1500.0,
+        status: PickupStatus.inProgress,
+        createdAt: DateTime.now(),
+      ),
     ];
 
     setState(() {});
@@ -74,18 +86,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget build(BuildContext context) {
     return AppScaffold(
       title: 'Dashboard',
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppTheme.spacing16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildProfileSection(),
-            const SizedBox(height: AppTheme.spacing24),
-            _buildStatusCards(),
-            const SizedBox(height: AppTheme.spacing24),
-            _buildActivePickups(),
-          ],
-        ),
+      body: Stack(
+        children: [
+          SingleChildScrollView(
+            padding: const EdgeInsets.all(AppTheme.spacing16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildProfileSection(),
+                const SizedBox(height: AppTheme.spacing24),
+                _buildStatusCards(),
+                const SizedBox(height: AppTheme.spacing24),
+                _buildActivePickups(),
+                const SizedBox(height: AppTheme.spacing24),
+                _buildAddRoutesButton(),
+              ],
+            ),
+          ),
+          if (showProfileSetupModal) _buildProfileSetupModal(),
+          if (showAvailabilityModal) _buildAvailabilityModal(),
+        ],
       ),
     );
   }
@@ -109,41 +129,48 @@ class _DashboardScreenState extends State<DashboardScreen> {
         borderRadius: BorderRadius.circular(AppTheme.radius12),
         border: Border.all(color: AppTheme.primaryGreen.withOpacity(0.3)),
       ),
-      child: Row(
-        children: [
-          const Icon(
-            Icons.person_add,
-            color: AppTheme.primaryGreen,
-            size: 24,
-          ),
-          const SizedBox(width: AppTheme.spacing12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Complete your profile',
-                  style: AppTheme.body1.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.primaryGreen,
-                  ),
-                ),
-                const SizedBox(height: AppTheme.spacing4),
-                Text(
-                  'A few details make all the difference',
-                  style: AppTheme.body2.copyWith(
-                    color: AppTheme.textSecondary,
-                  ),
-                ),
-              ],
+      child: InkWell(
+        onTap: () {
+          setState(() {
+            showProfileSetupModal = true;
+          });
+        },
+        child: Row(
+          children: [
+            const Icon(
+              Icons.person_add,
+              color: AppTheme.primaryGreen,
+              size: 24,
             ),
-          ),
-          const Icon(
-            Icons.arrow_forward_ios,
-            color: AppTheme.primaryGreen,
-            size: 16,
-          ),
-        ],
+            const SizedBox(width: AppTheme.spacing12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Complete your profile',
+                    style: AppTheme.body1.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.primaryGreen,
+                    ),
+                  ),
+                  const SizedBox(height: AppTheme.spacing4),
+                  Text(
+                    'A few details make all the difference',
+                    style: AppTheme.body2.copyWith(
+                      color: AppTheme.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.arrow_forward_ios,
+              color: AppTheme.primaryGreen,
+              size: 16,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -183,7 +210,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
                 const SizedBox(height: AppTheme.spacing4),
                 Text(
-                  '${currentUser!.joinDate.year} year on Macky\'s Food',
+                  '10:15 AM - ${isOnline ? 'Open' : 'Closed'}!',
                   style: AppTheme.body2.copyWith(
                     color: AppTheme.textSecondary,
                   ),
@@ -212,6 +239,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ],
             ),
+          ),
+          const Icon(
+            Icons.notifications,
+            color: AppTheme.textSecondary,
+            size: 24,
           ),
         ],
       ),
@@ -274,7 +306,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                     const SizedBox(height: AppTheme.spacing4),
                     Text(
-                      isOnline ? 'Open' : 'Closed',
+                      isOnline ? 'Open' : 'Close',
                       style: AppTheme.body1.copyWith(
                         fontWeight: FontWeight.w600,
                         color: isOnline ? AppTheme.success : AppTheme.error,
@@ -287,7 +319,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 value: isOnline,
                 onChanged: (value) {
                   setState(() {
-                    isOnline = value;
+                    isAvailabilityModalForTurnOff = isOnline;
+                    showAvailabilityModal = true;
                   });
                 },
                 activeColor: AppTheme.primaryGreen,
@@ -343,6 +376,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
+  Widget _buildAddRoutesButton() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: AppTheme.spacing16),
+      child: ElevatedButton.icon(
+        onPressed: () {
+          // Navigate to add routes
+        },
+        icon: const Icon(Icons.add),
+        label: const Text('Add routes'),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppTheme.primaryGreen,
+          foregroundColor: AppTheme.surface,
+          padding: const EdgeInsets.symmetric(vertical: AppTheme.spacing16),
+        ),
+      ),
+    );
+  }
+
   Widget _buildEmptyState() {
     return Container(
       width: double.infinity,
@@ -376,6 +428,163 @@ class _DashboardScreenState extends State<DashboardScreen> {
             textAlign: TextAlign.center,
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildProfileSetupModal() {
+    return Container(
+      color: Colors.black54,
+      child: Center(
+        child: Container(
+          margin: const EdgeInsets.all(AppTheme.spacing24),
+          padding: const EdgeInsets.all(AppTheme.spacing24),
+          decoration: BoxDecoration(
+            color: AppTheme.surface,
+            borderRadius: BorderRadius.circular(AppTheme.radius16),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(
+                  color: AppTheme.primaryGreen,
+                  borderRadius: BorderRadius.circular(AppTheme.radius20),
+                ),
+                child: const Icon(
+                  Icons.shopping_bag,
+                  color: AppTheme.surface,
+                  size: 40,
+                ),
+              ),
+              const SizedBox(height: AppTheme.spacing16),
+              Text(
+                'Let\'s set up your pilot profile',
+                style: AppTheme.headline4,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppTheme.spacing8),
+              Text(
+                'so you can start receiving pick ups!',
+                style: AppTheme.body2.copyWith(
+                  color: AppTheme.textSecondary,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppTheme.spacing24),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () {
+                        setState(() {
+                          showProfileSetupModal = false;
+                        });
+                      },
+                      child: const Text('Maybe, later'),
+                    ),
+                  ),
+                  const SizedBox(width: AppTheme.spacing12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        setState(() {
+                          showProfileSetupModal = false;
+                          // Navigate to profile setup
+                        });
+                      },
+                      child: const Text('Set up now'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAvailabilityModal() {
+    final isTurnOff = isAvailabilityModalForTurnOff;
+    final title = isTurnOff ? 'Take a break?' : 'Ready to pick up?';
+    final description = isTurnOff 
+        ? 'Turning off your availability will temporarily stop new pick up. You can reopen anytime when you\'re ready for new pick up again'
+        : 'Turn on your availability to receive pick up. Make sure your ride is in good condition before going live!';
+    final buttonText = isTurnOff ? 'Turn off availability' : 'Turn on availability';
+
+    return Container(
+      color: Colors.black54,
+      child: Center(
+        child: Container(
+          margin: const EdgeInsets.all(AppTheme.spacing24),
+          padding: const EdgeInsets.all(AppTheme.spacing24),
+          decoration: BoxDecoration(
+            color: AppTheme.surface,
+            borderRadius: BorderRadius.circular(AppTheme.radius16),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(
+                  color: AppTheme.primaryGreen,
+                  borderRadius: BorderRadius.circular(AppTheme.radius20),
+                ),
+                child: const Icon(
+                  Icons.shopping_bag,
+                  color: AppTheme.surface,
+                  size: 40,
+                ),
+              ),
+              const SizedBox(height: AppTheme.spacing16),
+              Text(
+                title,
+                style: AppTheme.headline4,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppTheme.spacing8),
+              Text(
+                description,
+                style: AppTheme.body2.copyWith(
+                  color: AppTheme.textSecondary,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppTheme.spacing24),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () {
+                        setState(() {
+                          showAvailabilityModal = false;
+                        });
+                      },
+                      child: const Text('Cancel'),
+                    ),
+                  ),
+                  const SizedBox(width: AppTheme.spacing12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        setState(() {
+                          isOnline = !isOnline;
+                          showAvailabilityModal = false;
+                        });
+                      },
+                      child: Text(buttonText),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
