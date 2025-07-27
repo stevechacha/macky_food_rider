@@ -4,6 +4,7 @@ import '../../core/widgets/app_scaffold.dart';
 import '../../core/widgets/status_card.dart';
 import '../../core/models/user_model.dart';
 import '../../core/models/pickup_model.dart';
+import '../profile/complete_profile_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -492,8 +493,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       onPressed: () {
                         setState(() {
                           showProfileSetupModal = false;
-                          // Navigate to profile setup
                         });
+                        _navigateToCompleteProfile();
                       },
                       child: const Text('Set up now'),
                     ),
@@ -600,5 +601,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
       case PickupStatus.declined:
         return AppTheme.error;
     }
+  }
+
+  void _navigateToCompleteProfile() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => const CompleteProfileScreen(),
+      ),
+    );
   }
 } 
